@@ -1,0 +1,32 @@
+export async function getCategories() {
+  const res = await fetch(
+    "https://openapi.programming-hero.com/api/news/categories",
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error("Failed to fetch data");
+  }
+  return await data.data;
+}
+
+export async function getNewsByCategoryId(category_id) {
+  const res = await fetch(
+    `https://openapi.programming-hero.com/api/news/category/${category_id}`,
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error("Failed to fetch data");
+  }
+  return await data.data;
+}
+
+export async function getNewsById(news_id) {
+  const res = await fetch(
+    `https://openapi.programming-hero.com/api/news/${news_id}`,
+  );
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error("Failed to fetch data");
+  }
+  return await data.data[0];
+}

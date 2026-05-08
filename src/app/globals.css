@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light Mode (Parchment) - Force absolute black text */
+    --bg-color: #f4f1ea;
+    --text-color: #000000; 
+  }
+
+  .dark {
+    /* Dark Mode (Obsidian) - Soft parchment text */
+    --bg-color: #0f0d0c;
+    --text-color: #d4cbb3;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    @apply transition-colors duration-1000 ease-in-out;
+  }
+
+  /* Force all headings and paragraphs to inherit the variable */
+  h1, h2, h3, h4, h5, h6, p, span, label {
+    color: var(--text-color);
+    @apply transition-colors duration-500;
+  }
+}
+
+/* Nuclear Option: Overrides any specific Tailwind text colors in light mode */
+html:not(.dark) * {
+  color: #000000 !important;
+}
+
+/* Except for specific accents you want to keep red */
+html:not(.dark) .text-dragon-red, 
+html:not(.dark) .text-red-700 {
+  color: #b51212 !important;
+}
+
+/* Responsive utilities */
+@media (max-width: 640px) {
+  .container {
+    @apply px-4;
+  }
+}
+
+/* Touch-friendly utilities */
+@media (hover: none) and (pointer: coarse) {
+  .hover\:bg-gray-100:hover {
+    background-color: transparent;
+  }
+  .group:hover .group-hover\:scale-105 {
+    transform: none;
+  }
+}
