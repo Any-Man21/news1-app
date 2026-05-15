@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
+import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(true);
@@ -23,10 +24,20 @@ export default function LoginPage() {
   //   console.log("Password:", password);
   // };
 
-  const handleLoginFunction = (data) => {
+  const handleLoginFunction = async (data) => {
     console.log("Email:", data.email);
     console.log("Password:", data.password);
+
+    const { data: res, error } = await authClient.signIn.email({
+      email: data.email, // required
+      password: data.password, // required
+      rememberMe: true,
+      callbackURL: "/",
+    });
+
+    console.log("Auth Client Response:", { res, error });
   };
+
   return (
     /* Removed hardcoded bg - now it inherits from your Layout/Provider */
     <div className="min-h-screen flex items-center justify-center p-4 font-serif selection:bg-red-900 selection:text-white relative overflow-hidden">

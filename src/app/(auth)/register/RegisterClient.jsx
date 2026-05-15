@@ -4,9 +4,11 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
+import { authClient } from "@/lib/auth-client";
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const {
     register,
@@ -14,18 +16,33 @@ export default function RegisterPage() {
     formState: { errors },
   } = useForm();
 
-  const handleRegisterFunction = (data) => {
-    console.log("New Operative Data:", {
-      name: data.fullName,
-      email: data.email,
-      photo: data.photoUrl,
-      password: data.password,
-      agreed: data.terms,
+  const handleRegisterFunction = async (data) => {
+    setLoading(true);
+
+    // Aligned these names with the 'register' names in the JSX below
+    const { email, password, fullName, photoUrl } = data;
+
+    const { data: res, error } = await authClient.signUp.email({
+      name: fullName,
+      email: email,
+      password: password,
+      image: photoUrl, // Correctly passing the URL string here
+      callbackURL: "/",
     });
+
+    setLoading(false);
+
+    if (error) {
+      alert(`Registration failed: ${error.message}`);
+      console.error("Auth Error:", error);
+    } else {
+      alert("Registration successful! Redirecting...");
+      // The callbackURL handles the redirect
+    }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 font-serif selection:bg-red-900 selection:text-white relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-4 font-serif selection:bg-red-900 selection:text-white relative overflow-hidden text-base-content">
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
 
       <motion.div
@@ -102,7 +119,7 @@ export default function RegisterPage() {
               )}
             </div>
 
-            {/* Photo URL */}
+            {/* Photo URL - Corrected name to photoUrl to match the destructuring */}
             <div className="form-control w-full">
               <label className="label">
                 <span className="label-text font-mono text-[10px] uppercase tracking-widest font-bold opacity-70">
@@ -111,7 +128,7 @@ export default function RegisterPage() {
               </label>
               <input
                 type="url"
-                {...register("photoUrl", { required: "ID Photo required" })}
+                {...register("photoUrl", { required: "ID Photo URL required" })}
                 placeholder="https://..."
                 className="input input-bordered w-full rounded-none bg-transparent border-current/30 focus:border-[#b51212] focus:outline-none transition-all text-xs"
               />
@@ -154,7 +171,7 @@ export default function RegisterPage() {
               )}
             </div>
 
-            {/* Required Terms Checkbox */}
+            {/* Terms Checkbox */}
             <div className="form-control md:col-span-2 mt-2">
               <label className="label cursor-pointer justify-start gap-3">
                 <input
@@ -166,8 +183,7 @@ export default function RegisterPage() {
                   I accept the{" "}
                   <span className="text-[#b51212] font-bold underline">
                     Dragon News Pact
-                  </span>{" "}
-                  and non-disclosure terms.
+                  </span>
                 </span>
               </label>
               {errors.terms && (
@@ -179,8 +195,11 @@ export default function RegisterPage() {
 
             {/* Action Button */}
             <div className="form-control mt-6 md:col-span-2">
-              <button className="btn rounded-none bg-[#b51212] hover:bg-red-700 border-none text-white font-serif font-black uppercase tracking-[0.2em] transition-all shadow-lg active:scale-95">
-                Confirm Enrollment
+              <button
+                disabled={loading}
+                className={`btn rounded-none bg-[#b51212] hover:bg-red-700 border-none text-white font-serif font-black uppercase tracking-[0.2em] transition-all shadow-lg active:scale-95 ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
+              >
+                {loading ? "Processing..." : "Confirm Enrollment"}
               </button>
             </div>
           </form>

@@ -1,19 +1,37 @@
+"use client";
+import { authClient } from "@/lib/auth-client";
 import { FaGithub, FaFacebookF, FaTwitter, FaInstagram } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 
 const RightSideBar = () => {
+  const handleGoogleSignin = async () => {
+    const data = await authClient.signIn.social({
+      provider: "google",
+    });
+  };
+  const handleGithubSignin = async () => {
+    const data = await authClient.signIn.social({
+      provider: "github",
+    });
+  };
   return (
     <aside className="space-y-6 md:space-y-8 font-serif text-black dark:text-[#d4cbb3]">
       <section>
-        <h2 className="font-black text-lg md:text-xl uppercase tracking-tighter mb-3 md:mb-4 border-l-4 border-red-700 pl-3">
+        <h2 className="font-black text-lg md:text-xl uppercase tracking-tighter mb-3 md:mb-4 border-l-4 border-red-700 apl-3">
           Identify Yourself
         </h2>
         <div className="flex flex-col gap-2.5 md:gap-3">
-          <button className="flex items-center justify-center gap-2 w-full py-2.5 md:py-3 border-2 border-black dark:border-[#3d332d] hover:bg-[#f4f1ea] dark:hover:bg-[#1a1817] transition-all font-bold uppercase text-[10px] md:text-xs tracking-widest group">
+          <button
+            className="flex items-center justify-center gap-2 w-full py-2.5 md:py-3 border-2 border-black dark:border-[#3d332d] hover:bg-[#f4f1ea] dark:hover:bg-[#1a1817] transition-all font-bold uppercase text-[10px] md:text-xs tracking-widest group"
+            onClick={handleGoogleSignin}
+          >
             <FcGoogle className="text-base md:text-lg group-hover:scale-125 transition-transform" />{" "}
             Access with Google
           </button>
-          <button className="flex items-center justify-center gap-2 w-full py-2.5 md:py-3 border-2 border-black dark:border-[#3d332d] hover:bg-[#f4f1ea] dark:hover:bg-[#1a1817] transition-all font-bold uppercase text-[10px] md:text-xs tracking-widest group">
+          <button
+            className="flex items-center justify-center gap-2 w-full py-2.5 md:py-3 border-2 border-black dark:border-[#3d332d] hover:bg-[#f4f1ea] dark:hover:bg-[#1a1817] transition-all font-bold uppercase text-[10px] md:text-xs tracking-widest group"
+            onClick={handleGithubSignin}
+          >
             <FaGithub className="text-base md:text-lg group-hover:scale-125 transition-transform" />{" "}
             Access with GitHub
           </button>
