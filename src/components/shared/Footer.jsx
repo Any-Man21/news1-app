@@ -1,103 +1,40 @@
-"use client";
-
-import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { SECTIONS } from "@/data/sections";
+import NewsletterForm from "./NewsletterForm";
+import { SITE } from "@/lib/site";
 
-const Footer = () => {
-  const currentYear = new Date().getFullYear();
+const COMPANY = [["About us", "/about-us"], ["Careers", "/career"], ["Live coverage", "/live"], ["Saved stories", "/saved"], ["Search", "/search"]];
 
-  const footerLinks = [
-    { name: "Archives", href: "/archives" },
-    { name: "Intelligence", href: "/intelligence" },
-    { name: "Redacted Files", href: "/redacted" },
-    { name: "Protocol", href: "/protocol" },
-  ];
-
+export default function Footer() {
   return (
-    <footer className="relative mt-20 border-t border-current/20 bg-transparent font-serif overflow-hidden">
-      {/* Subtle Scanning Line Animation */}
-      <motion.div
-        initial={{ y: -100 }}
-        animate={{ y: 400 }}
-        transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-        className="absolute inset-0 w-full h-[1px] bg-[#b51212]/20 z-0 pointer-events-none"
-      />
-
-      <div className="container mx-auto px-6 py-12 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-start">
-          {/* Brand & Status Section */}
-          <div className="space-y-4">
-            <h2 className="text-2xl font-black uppercase tracking-tighter text-[#b51212]">
-              The Dragon News
-            </h2>
-            <p className="font-mono text-[10px] uppercase tracking-widest opacity-60 max-w-xs leading-relaxed">
-              Global Surveillance & Information Warfare Division. All data
-              transmitted is encrypted under Protocol 826.
-            </p>
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
-              </span>
-              <span className="font-mono text-[9px] uppercase tracking-tighter opacity-40">
-                Server Status: Uplink Active
-              </span>
-            </div>
-          </div>
-
-          {/* Navigation Dossier */}
-          <div className="grid grid-cols-2 gap-8 md:justify-items-center">
-            <div className="space-y-4">
-              <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-[#b51212]">
-                Navigation
-              </h3>
-              <ul className="space-y-2">
-                {footerLinks.map((link) => (
-                  <li key={link.name}>
-                    <Link
-                      href={link.href}
-                      className="font-mono text-[10px] uppercase opacity-60 hover:opacity-100 hover:text-[#b51212] transition-colors"
-                    >
-                      {`> ${link.name}`}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Contact & Clearance */}
-          <div className="md:text-right space-y-4">
-            <h3 className="font-mono text-xs font-bold uppercase tracking-widest">
-              Secure Terminal
-            </h3>
-            <p className="font-mono text-[10px] uppercase opacity-60">
-              Encrypted Dispatch:
-              <br />
-              <span className="text-[#b51212] font-bold">
-                HQ@DRAGON-NEWS.NET
-              </span>
-            </p>
-            <button className="text-[10px] font-mono border border-current/20 px-4 py-2 hover:bg-[#b51212] hover:text-white transition-all uppercase tracking-widest">
-              Emergency Signal
-            </button>
-          </div>
+    <footer className="mt-20 bg-band text-white">
+      <div className="wrap grid gap-10 border-b border-white/15 py-14 md:grid-cols-2 md:items-center md:gap-16">
+        <div>
+          <h2 className="headline text-3xl md:text-4xl">The day’s news, in one short email</h2>
+          <p className="mt-3 max-w-md text-white/75">Join the list for a morning summary from our editors.</p>
         </div>
-
-        {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-current/10 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="font-mono text-[8px] uppercase tracking-widest opacity-30">
-            © {currentYear} Dragon News Corp. All rights redacted.
-          </p>
-          <div className="flex gap-6 opacity-30 font-mono text-[8px] uppercase tracking-tighter">
-            <span>Lat: 23.8103° N</span>
-            <span>Lon: 90.4125° E</span>
-          </div>
+        <NewsletterForm />
+      </div>
+      <div className="wrap grid gap-10 py-12 md:grid-cols-[2fr_2fr_1fr]">
+        <div>
+          <Link href="/" className="font-masthead text-4xl">{SITE.name}</Link>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/70">Independent reporting since 1826.</p>
         </div>
+        <nav aria-label="Sections">
+          <ul className="grid grid-cols-2">
+            {SECTIONS.map((s) => <li key={s.slug}><Link href={`/category/${s.slug}`} className="inline-block py-1.5 hover:underline">{s.name}</Link></li>)}
+          </ul>
+        </nav>
+        <nav aria-label={SITE.name}>
+          <ul className="grid grid-cols-2 md:grid-cols-1">
+            {COMPANY.map(([label, href]) => <li key={href}><Link href={href} prefetch={href === "/career" ? false : undefined} className="inline-block py-1.5 hover:underline">{label}</Link></li>)}
+          </ul>
+        </nav>
+      </div>
+      <div className="wrap space-y-1 border-t border-white/15 py-6 text-sm text-white/65">
+        <p>Demonstration edition. Stories, bylines and figures are sample content. Photographs from Unsplash.</p>
+        <p>© 2026 {SITE.name}</p>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "news-app", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    { "name": "news-app-open", "runtimeExecutable": "cmd", "runtimeArgs": ["/c", "set OPEN_ARTICLES=true&& npm run dev"], "port": 3000 }
+  ]
+}

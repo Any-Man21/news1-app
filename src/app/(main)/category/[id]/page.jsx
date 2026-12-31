@@ -1,77 +1,50 @@
-import LeftSideBar from "@/components/shared/homepage/news/LeftSideBar";
-import NewsCard from "@/components/shared/homepage/news/NewsCard";
-import RightSideBar from "@/components/shared/homepage/news/RightSideBar";
+import { notFound } from "next/navigation";
+import StoryCard from "@/components/news/StoryCard";
+import { getLegacyCategory, getSection, getStories, LEGACY_CATEGORY, SECTIONS, toCard } from "@/lib/news";
 
-async function getCategories() {
-  const res = await fetch(
-    "https://openapi.programming-hero.com/api/news/categories",
-  );
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error("Failed to fetch data");
-  }
-  return await data.data;
+export const revalidate = 900;
+
+export const generateStaticParams = () => SECTIONS.map(({ slug }) => ({ id: slug }));
+
+const ARCHIVE = { name: "Archive", blurb: "Older stories from the first edition of this site." };
+const sectionFor = (id) => getSection(id) ?? (LEGACY_CATEGORY.test(id) ? ARCHIVE : null);
+
+export async function generateMetadata({ params }) {
+  const section = sectionFor((await params).id);
+  return section ? { title: section.name, description: section.blurb } : { title: "Section not found" };
 }
 
-async function getNewsByCategoryId(category_id) {
-  const res = await fetch(
-    `https://openapi.programming-hero.com/api/news/category/${category_id}`,
-  );
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error("Failed to fetch data");
-  }
-  return await data.data;
-}
-
-const NewsCategoryPage = async ({ params }) => {
+export default async function CategoryPage({ params }) {
   const { id } = await params;
-  console.log(id);
-  const categories = await getCategories();
-  console.log(categories.news_category);
-  const news = await getNewsByCategoryId(id);
-  console.log(news);
+  const section = sectionFor(id);
+  if (!section) notFound();
+  const stories = (section === ARCHIVE ? await getLegacyCategory(id) : getStories({ section: id })).map(toCard);
+  const [first, ...rest] = stories;
+  const elsewhere = getStories().filter((s) => s.section !== id).slice(0, 5).map(toCard);
+
   return (
-    <div>
-      <div className="grid grid-cols-12 gap-4 mt-4 md:mt-8 text-center container mx-auto px-4 md:px-6">
-        <div className="col-span-12 md:col-span-3">
-          <LeftSideBar categories={categories} activeId={id} />
-        </div>
-        <div className="font-bold text-lg col-span-12 md:col-span-6">
-          News By Category
-          <div>
-            {news.length > 0 ? (
-              news.map((n) => <NewsCard key={n._id} news={n} />)
-            ) : (
-              <div className="flex flex-col items-center justify-center p-6 md:p-10 border border-black/20 dark:border-[#3d332d] rounded-sm bg-[#f4f1ea] dark:bg-[#1a1817] text-center group transition-all duration-500 hover:border-red-700">
-                <div className="text-3xl md:text-4xl mb-3 md:mb-4 animate-pulse grayscale group-hover:grayscale-0 transition-all">
-                  🕵️
-                </div>
-
-                <h3 className="font-serif text-lg md:text-xl font-black uppercase tracking-tighter text-black dark:text-[#d4cbb3]">
-                  The Ledger is Blank
-                </h3>
-
-                <p className="font-serif italic text-xs md:text-sm text-black/70 dark:text-[#d4cbb3]/60 mt-1 md:mt-2 max-w-[250px]">
-                  &quot;No evidence found in this sector. The shadows are keeping
-                  their secrets... for now.&quot;
-                </p>
-
-                <div className="w-12 h-1 bg-red-700 mt-3 md:mt-4 opacity-50 transition-all duration-700 group-hover:w-24 md:group-hover:w-32" />
-
-                <span className="mt-4 md:mt-6 font-mono text-[7px] md:text-[8px] uppercase tracking-widest opacity-30">
-                  Ref: Void_Signal_000
-                </span>
-              </div>
-            )}
+    <div className="wrap pt-8 md:pt-12">
+      <header className="mb-8 border-b-2 border-ink pb-5">
+        <h1 className="headline text-5xl md:text-7xl">{section.name}</h1>
+        <p className="mt-3 text-lg text-muted">{section.blurb}</p>
+      </header>
+      {first ? (
+        <>
+          <StoryCard story={first} size="lg" dek as="h2" ratio="aspect-[4/3] md:aspect-[21/10]" sizes="(min-width: 1280px) 1216px, 100vw" />
+          <div className="mt-10 grid gap-x-8 gap-y-10 border-t border-line pt-8 sm:grid-cols-2">
+            {rest.map((s) => <div key={s.slug} className="reveal"><StoryCard story={s} dek as="h2" sizes="(min-width: 640px) 45vw, 100vw" /></div>)}
           </div>
-        </div>
-        <div className="col-span-12 md:col-span-3">
-          <RightSideBar />
-        </div>
-      </div>
+        </>
+      ) : (
+        <p className="py-10 text-lg text-muted">There is nothing to show in this section at the moment.</p>
+      )}
+      <section aria-label="Elsewhere today" className="mt-16">
+        <div className="rule mb-3 h-0.5 bg-ink" />
+        <h2 className="section-title">Elsewhere today</h2>
+        <ul className="grid gap-x-10 divide-y divide-line md:grid-cols-2">
+          {elsewhere.slice(0, 4).map((s) => <li key={s.slug} className="py-5"><StoryCard story={s} layout="row" size="sm" /></li>)}
+        </ul>
+      </section>
     </div>
   );
-};
-
-export default NewsCategoryPage;
+}

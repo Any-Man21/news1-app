@@ -1,15 +1,5 @@
-import Navbar from "@/components/shared/Navbar";
-import { montserrat } from "../layout";
-import ThemeToggle from "@/components/shared/Theme";
+import AuthShell from "@/components/account/AuthShell";
 
-const AuthLayout = ({ children }) => {
-  return (
-    <div className={`${montserrat.className}`}>
-      <Navbar />
-      <ThemeToggle />
-      {children}
-    </div>
-  );
-};
-
-export default AuthLayout;
+export default function AuthLayout({ children }) {
+  return <AuthShell>{children}</AuthShell>;
+}
