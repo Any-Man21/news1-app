@@ -1,3 +1,13 @@
+# The Dragon News
+
+A news site built with Next.js 16, Tailwind CSS 4, GSAP, Framer Motion and Three.js, with sign-in by Better Auth and MongoDB.
+
+- **Stories:** sample content lives in `src/data/stories.js`. Point `getStories()` in `src/lib/news.js` at a real source to go live.
+- **Login gate:** articles and careers need an account (`src/proxy.js`). Set `OPEN_ARTICLES=true` to let anyone read articles, for example in a client demo.
+- **Live data:** weather from Open-Meteo and exchange rates from ExchangeRate-API. Neither needs a key.
+- **API:** `/api/news`, `/api/weather`, `/api/comments`, `/api/newsletter`, `/api/applications`.
+- **Globe:** land dots are pre-computed by `node scripts/generate-globe.mjs`.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started

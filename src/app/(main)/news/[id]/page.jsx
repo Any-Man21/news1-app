@@ -1,135 +1,83 @@
 import Image from "next/image";
-import { FaBookmark, FaShare, FaStar, FaArrowLeft } from "react-icons/fa";
 import Link from "next/link";
-import { getNewsById } from "@/lib/data";
-import { BsArrowRight } from "react-icons/bs";
+import { notFound } from "next/navigation";
+import ArticleTools from "@/components/article/ArticleTools";
+import Comments from "@/components/article/Comments";
+import SectionHead from "@/components/news/SectionHead";
+import StoryCard from "@/components/news/StoryCard";
+import { findStory, getRelated, getStories, toCard } from "@/lib/news";
 
-// metadata
-export const generateMetadata = async ({ params }) => {
+export const revalidate = 900;
+
+export const generateStaticParams = () => getStories().map(({ slug }) => ({ id: slug }));
+
+export async function generateMetadata({ params }) {
   const { id } = await params;
-  const news = await getNewsById(id);
-
+  const story = await findStory(id);
+  if (!story) return { title: "Story not found" };
   return {
-    title: news?.title || "News Details",
-    description: news?.details || "News Details",
+    title: story.title,
+    description: story.dek,
+    openGraph: { type: "article", title: story.title, description: story.dek, images: [story.image], publishedTime: story.published },
   };
-};
+}
 
-const NewsDetails = async ({ params }) => {
+export default async function NewsDetails({ params }) {
   const { id } = await params;
-  const news = await getNewsById(id);
-
-  if (!news) {
-    return (
-      <div className="flex justify-center items-center h-screen font-serif uppercase tracking-widest text-sm md:text-base px-4 text-center">
-        Dispatch Not Found...
-      </div>
-    );
-  }
+  const story = await findStory(id);
+  if (!story) notFound();
+  const related = getRelated(story).map(toCard);
+  const date = story.published && new Date(story.published.replace(" ", "T")).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
-    <main className="max-w-4xl mx-auto px-4 md:px-6 py-8 md:py-12 transition-colors duration-700">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 mb-6 md:mb-8 font-mono text-[10px] md:text-xs uppercase tracking-[0.2em] md:tracking-[0.3em] hover:text-[#b51212] transition-colors group"
-      >
-        <FaArrowLeft className="group-hover:-translate-x-1 transition-transform" />
-        Return to Archives
-      </Link>
-
-      <article className="border-t-4 border-black dark:border-white/20 pt-6 md:pt-8">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 md:mb-6 font-mono text-[9px] md:text-[10px] uppercase tracking-widest text-red-700 dark:text-red-500 gap-2">
-          <span className="bg-red-700/10 px-2 py-1 border border-red-700/20">
-            {news?.category_id || "Unclassified"}
-          </span>
-          <div className="flex items-center gap-1">
-            <FaStar className="text-yellow-500" />
-            <span className="text-black dark:text-white">
-              {news?.rating?.number || "0.0"}
-            </span>
-            <span className="opacity-50 ml-1">
-              [{news?.rating?.badge || "DRAFT"}]
-            </span>
-          </div>
-        </div>
-
-        <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-black uppercase leading-none tracking-tighter text-[#b51212] mb-6 md:mb-10">
-          {news?.title}
-        </h1>
-
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center py-4 md:py-6 border-y-2 border-black/10 dark:border-white/10 mb-6 md:mb-10 gap-4">
-          <div className="flex items-center gap-3">
-            {news?.author?.img && (
-              <div className="relative w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden border-2 border-black dark:border-red-900">
-                <Image
-                  src={news.author.img}
-                  alt={news.author.name || "Author"}
-                  fill
-                  className="object-cover grayscale"
-                />
-              </div>
-            )}
-            <div>
-              <h4 className="font-serif font-black uppercase text-xs md:text-sm leading-none text-black dark:text-white">
-                {news?.author?.name || "Anonymous Agent"}
-              </h4>
-              <p className="font-mono text-[9px] md:text-[10px] opacity-60 uppercase mt-1">
-                Field Dispatch: {news?.author?.published_date || "Date Unknown"}
+    <>
+      <div aria-hidden className="read-progress fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-brand" />
+      <article>
+        <header className="wrap pt-8 md:pt-12">
+          <div className="mx-auto max-w-4xl">
+            {story.section ? <Link href={`/category/${story.section}`} className="inline-block py-2 font-semibold text-brand hover:underline">{story.sectionName}</Link> : <p className="py-2 font-semibold text-brand">{story.sectionName}</p>}
+            <h1 className="headline mt-1 text-[2.25rem] leading-[1.06] md:text-6xl">{story.title}</h1>
+            {story.dek && <p className="mt-4 max-w-2xl font-serif text-xl leading-snug text-muted md:text-2xl">{story.dek}</p>}
+            <div className="mt-6 flex flex-col gap-5 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[0.9375rem] leading-relaxed">
+                <strong>{story.author}</strong>{story.section && <span className="text-muted"> in {story.place}</span>}
+                <span className="block text-muted">{date}, {story.minutes} minute read</span>
               </p>
+              <ArticleTools slug={story.slug} title={story.title} text={[story.title, story.dek, ...story.body].join(". ")} />
             </div>
           </div>
+        </header>
 
-          <div className="flex gap-4 text-lg md:text-xl text-black/40 dark:text-white/40">
-            <FaShare className="cursor-pointer hover:text-red-700 transition-colors" />
-            <FaBookmark className="cursor-pointer hover:text-red-700 transition-colors" />
+        <figure className="wrap mt-8 max-md:px-0">
+          <div className="lead-image relative aspect-[4/3] overflow-hidden bg-wash md:aspect-[2/1]">
+            <Image src={story.image} alt={story.alt} fill loading="eager" fetchPriority="high" sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover" />
           </div>
-        </div>
+          {story.alt && <figcaption className="mt-2 text-sm text-muted max-md:px-4">{story.alt}. Photo: Unsplash</figcaption>}
+        </figure>
 
-        <div className="relative mb-10 md:mb-12">
-          <div className="relative h-48 sm:h-64 md:h-80 lg:h-[550px] w-full border-2 border-black dark:border-white/10">
-            <Image
-              src={news?.image_url}
-              alt={news?.title}
-              fill
-              className="object-cover grayscale hover:grayscale-0 transition-all duration-1000"
-              priority
-            />
-          </div>
-          <div className="absolute -bottom-3 md:-bottom-4 right-3 md:right-6 bg-black text-white dark:bg-white dark:text-black font-mono text-[8px] md:text-[9px] px-3 py-1.5 uppercase tracking-[0.1em] md:tracking-[0.2em] shadow-xl">
-            Reference ID: {news?._id?.slice(-8) || "HIDDEN"}
-          </div>
-        </div>
-
-        <div className="prose prose-sm md:prose-lg dark:prose-invert max-w-none">
-          <p className="font-serif text-black dark:text-[#d4cbb3] leading-[1.7] md:leading-[1.8] text-base md:text-xl first-letter:text-5xl md:first-letter:text-7xl first-letter:font-bold first-letter:float-left first-letter:mr-2 md:first-letter:mr-4 first-letter:mt-1 md:first-letter:mt-2 first-letter:text-[#b51212] selection:bg-red-900 selection:text-white">
-            {news?.details ||
-              "The details of this transmission have been redacted or are currently unavailable."}
-          </p>
-        </div>
-        <div className="mt-4 md:mt-5 bg-red-600/10 p-3 md:p-4 border border-red-600/20 text-center">
-          <Link
-            href={`/category/${news?.category_id || "01"}`}
-            className="font-mono text-[13px] md:text-[15px] uppercase"
-          >
-            See Other News in this Category{" "}
-            <BsArrowRight className="inline-block ml-1 md:ml-2" />
-          </Link>
-        </div>
-
-        <div className="mt-12 md:mt-20 pt-6 md:pt-8 border-t-2 border-dotted border-black/20 dark:border-white/20">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4 opacity-40">
-            <p className="font-mono text-[8px] md:text-[9px] uppercase tracking-widest text-center md:text-left">
-              End of Transmission // Dragon News Network
-            </p>
-            <div className="flex gap-1.5 md:gap-2">
-              <div className="w-10 h-1 bg-black dark:bg-white" />
-              <div className="w-3 h-1 bg-red-700" />
-            </div>
+        <div className="wrap mt-10 md:mt-12">
+          <div className="mx-auto max-w-[42rem]">
+            {story.points.length > 0 && (
+              <section aria-labelledby="points" className="mb-9 bg-wash p-5 md:p-6">
+                <h2 id="points" className="font-serif text-xl font-bold">In brief</h2>
+                <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed marker:text-brand">
+                  {story.points.map((p) => <li key={p}>{p}</li>)}
+                </ul>
+              </section>
+            )}
+            <div id="story-text" className="prose-news">{story.body.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}</div>
+            {story.section && <p className="mt-8 border-t border-line pt-4 text-sm text-muted">This is a sample story written for a demonstration edition. The people and events in it are fictional.</p>}
+            {story.section && <Comments slug={story.slug} />}
           </div>
         </div>
       </article>
-    </main>
-  );
-};
 
-export default NewsDetails;
+      <section className="wrap mt-16 md:mt-20" aria-label="More stories">
+        <SectionHead title={story.section ? `More from ${story.sectionName}` : "Today’s stories"} href={story.section ? `/category/${story.section}` : undefined} />
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {related.map((s) => <StoryCard key={s.slug} story={s} size="sm" sizes="(min-width: 1024px) 290px, 50vw" />)}
+        </div>
+      </section>
+    </>
+  );
+}

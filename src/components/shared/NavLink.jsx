@@ -1,20 +1,13 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React from "react";
 
-const NavLink = ({ children, className, href }) => {
-  const pathname = usePathname();
-
-  const isActive = href === pathname;
+export default function NavLink({ href, children, className = "", activeClass = "text-brand" }) {
+  const active = usePathname() === href;
   return (
-    <Link
-      href={href}
-      className={`hover:text-pink-900 ${isActive ? "border-b-2 border-b-pink-600" : ""}`}
-    >
+    <Link href={href} aria-current={active ? "page" : undefined} className={`${className} ${active ? activeClass : ""}`}>
       {children}
     </Link>
   );
-};
-
-export default NavLink;
+}

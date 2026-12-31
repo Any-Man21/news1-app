@@ -1,32 +1,23 @@
+import { NextResponse } from "next/server";
+import { auth } from "./lib/auth";
 
-import { NextResponse } from 'next/server'
-import { auth } from './lib/auth';
-import { headers } from 'next/headers';
-
- 
-// This function can be marked `async` if using `await` inside
 export async function proxy(request) {
-    const session = await auth.api.getSession({headers: await headers()})
-    
+  const { pathname } = request.nextUrl;
 
-   
+  // Articles are for signed-in readers. Set OPEN_ARTICLES=true to let anyone
+  // read them, for example while showing the site to a client.
+  if (process.env.OPEN_ARTICLES === "true" && pathname.startsWith("/news/")) {
+    return NextResponse.next();
+  }
 
-    if(session?.user?.email){
-        return NextResponse.next();
-    }else{
-        return NextResponse.redirect(new URL('/register', request.url))
-    }
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (session?.user?.email) return NextResponse.next();
 
-    
-
-    
-
-//   return NextResponse.redirect(new URL('/register', request.url))
+  const url = new URL("/register", request.url);
+  url.searchParams.set("next", pathname);
+  return NextResponse.redirect(url);
 }
- 
-// Alternatively, you can use a default export:
-// export default function proxy(request) { ... }
- 
+
 export const config = {
-  matcher: ['/career', '/news/:path*']
-}
+  matcher: ["/career", "/news/:path*"],
+};

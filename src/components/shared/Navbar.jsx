@@ -1,71 +1,114 @@
 "use client";
-import Image from "next/image";
-import Link from "next/link";
-import userAvatar from "@/assets/user.png";
-import React from "react";
-import NavLink from "./NavLink";
-import { authClient } from "@/lib/auth-client";
 
-const Navbar = () => {
-  const { data: session, isPending } = authClient.useSession();
-  const user = session?.user;
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LuMenu, LuSearch, LuX } from "react-icons/lu";
+import { SECTIONS } from "@/data/sections";
+import NavLink from "./NavLink";
+import SearchDialog from "./SearchDialog";
+import ThemeToggle from "./Theme";
+
+export default function Navbar() {
+  const [stuck, setStuck] = useState(false);
+  const sentinel = useRef(null);
+  const menu = useRef(null);
+  const search = useRef(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting));
+    observer.observe(sentinel.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    menu.current?.close();
+    search.current?.close();
+  }, [pathname]);
+
+  useEffect(() => {
+    const open = () => {
+      if (!search.current?.open) search.current?.showModal();
+    };
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        open();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("dragon:search", open);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("dragon:search", open);
+    };
+  }, []);
 
   return (
-    /* 1. Removed large top margins (mt-4) to fix the mobile gap.
-       2. Added z-50 to ensure it stays above the background texture.
-    */
-    <nav className="relative z-50 flex flex-col md:flex-row justify-between items-center container mx-auto py-4 px-4 md:px-6">
-      {/* Navigation Links */}
-      <ul className="flex flex-wrap justify-center items-center gap-6 text-[#b51212] font-mono text-xs uppercase tracking-widest">
-        <li>
-          <NavLink href={"/"}>Home</NavLink>
-        </li>
-        <li>
-          <NavLink href={"/about-us"}>About</NavLink>
-        </li>
-        <li>
-          <NavLink href={"/career"}>Career</NavLink>
-        </li>
-      </ul>
+    <>
+      <div ref={sentinel} aria-hidden className="h-px -mb-px" />
+      <nav aria-label="Main" className="sticky top-0 z-40 border-b border-line bg-paper">
+        <div className="wrap flex h-14 items-center gap-1 md:h-13">
+          <button type="button" className="icon-btn -ml-3" aria-label="Open menu" onClick={() => menu.current.showModal()}>
+            <LuMenu aria-hidden />
+          </button>
+          <Link href="/" className="mx-auto font-masthead text-[1.75rem] leading-none md:hidden">The Dragon News</Link>
+          <Link
+            href="/"
+            tabIndex={stuck ? 0 : -1}
+            aria-hidden={!stuck}
+            className={`hidden overflow-hidden whitespace-nowrap font-masthead text-2xl leading-none transition-[max-width,opacity,margin] duration-500 ease-out-quint md:block ${stuck ? "mr-4 max-w-56 opacity-100" : "max-w-0 opacity-0"}`}
+          >
+            The Dragon News
+          </Link>
+          <ul className="no-scrollbar hidden flex-1 items-center gap-5 overflow-x-auto text-[0.9375rem] font-semibold md:flex lg:gap-6">
+            {SECTIONS.map((s) => (
+              <li key={s.slug} className="shrink-0">
+                <NavLink href={`/category/${s.slug}`} className="link-underline py-1">{s.name}</NavLink>
+              </li>
+            ))}
+          </ul>
+          <Link href="/live" className="hidden items-center gap-2 px-3 text-[0.9375rem] font-semibold text-brand md:flex">
+            <span className="live-dot size-2 rounded-full bg-current" /> Live
+          </Link>
+          <button type="button" className="icon-btn -mr-3 md:mr-0" aria-label="Search the news" onClick={() => search.current.showModal()}>
+            <LuSearch aria-hidden />
+          </button>
+        </div>
+      </nav>
 
-      <div className="mt-4 md:mt-0">
-        {isPending ? (
-          <span className="loading loading-dots loading-sm opacity-50"></span>
-        ) : user ? (
-          <div className="flex items-center gap-3">
-            <h2 className="font-mono text-[10px] uppercase opacity-70">
-              {user?.name}
-            </h2>
-            <Image
-              src={user?.image || userAvatar}
-              width={32}
-              height={32}
-              alt="User"
-              className="rounded-full border border-[#b51212]/30 h-8 w-8 object-cover"
-            />
-            <button
-              type="button"
-              className="btn btn-xs md:btn-sm rounded-none bg-[#b51212] hover:bg-red-700 text-white border-none uppercase text-[10px]"
-              onClick={async () => await authClient.signOut()}
-            >
-              Logout
+      <dialog
+        ref={menu}
+        aria-label="Menu"
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        className="sheet from-left m-0 h-dvh max-h-none w-[min(24rem,88vw)] max-w-none overflow-y-auto bg-paper"
+      >
+        <div className="p-5">
+          <div className="mb-5 flex items-center justify-between">
+            <span className="font-masthead text-2xl">The Dragon News</span>
+            <button type="button" className="icon-btn -mr-3" aria-label="Close menu" onClick={() => menu.current.close()}>
+              <LuX aria-hidden />
             </button>
           </div>
-        ) : (
-          /* FIXED: Removed the <button> wrapper. 
-             In Next.js, use Link directly and style it like a button. 
-             This makes it 100% responsive to mobile taps.
-          */
-          <Link
-            href="/login"
-            className="btn btn-sm md:btn-md rounded-none bg-[#b51212] hover:bg-red-700 text-white border-none px-6 font-serif font-black uppercase tracking-widest"
-          >
-            Login
-          </Link>
-        )}
-      </div>
-    </nav>
+          <ul className="border-t border-line">
+            {SECTIONS.map((s) => (
+              <li key={s.slug} className="border-b border-line">
+                <NavLink href={`/category/${s.slug}`} className="block py-3 font-serif text-xl font-semibold hover:text-brand">{s.name}</NavLink>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-5 grid grid-cols-2 gap-x-4 font-medium">
+            {[["Live coverage", "/live"], ["Saved stories", "/saved"], ["Search", "/search"], ["About us", "/about-us"], ["Careers", "/career"], ["Sign in", "/login"]].map(([label, href]) => (
+              <li key={href}><Link href={href} prefetch={href === "/career" ? false : undefined} className="block py-2.5 hover:text-brand">{label}</Link></li>
+            ))}
+          </ul>
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm text-muted">
+            Change theme <ThemeToggle />
+          </div>
+        </div>
+      </dialog>
+      <SearchDialog ref={search} />
+    </>
   );
-};
-
-export default Navbar;
+}

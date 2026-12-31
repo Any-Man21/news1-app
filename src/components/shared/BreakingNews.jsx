@@ -1,51 +1,60 @@
-import Marquee from "react-fast-marquee";
+"use client";
 
-const BreakingNews = () => {
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { LuChevronLeft, LuChevronRight, LuPause, LuPlay } from "react-icons/lu";
+
+export default function BreakingNews({ items }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const reduce = useReducedMotion();
+  const count = items.length;
+
+  useEffect(() => {
+    if (paused || hovered || reduce || count < 2) return;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % count), 5000);
+    return () => clearInterval(timer);
+  }, [paused, hovered, reduce, count]);
+
+  if (!count) return null;
+  const item = items[index];
+  const step = (by) => setIndex((i) => (i + by + count) % count);
+
   return (
-    <div className="flex flex-col sm:flex-row justify-between gap-2 items-center bg-gray-700 py-2 px-3 md:px-4 rounded-xl container mx-auto mx-4 md:mx-auto">
-      <button className="btn bg-pink-900 text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2 rounded-md whitespace-nowrap">
-        Latest News
-      </button>
-      <Marquee pauseOnHover={true} speed={50} gradient={false}>
-        <span className="text-xs md:text-sm font-serif">
-          ncursion at the Northern Vaults has left high-ranking officials in a
-          state of absolute silence as forensic units discover traces of
-          draconic essence within the digital mainframe, marking the first
-          confirmed breach of Sector 7 by the Acolytes of Merlin in over three
-          decades. A ghost signal originating from the Dark Crystal&apos;s deep-sea
-          archives has successfully hijacked global broadcast frequencies for
-          precisely twelve seconds, transmitting a sequence of archaic glyphs
-          that Annantskon claims is a direct prophecy regarding the &quot;Obsidian
-          Eclipse&quot; scheduled for late autumn. In the financial sector, the Great
-          Ledger of the South has spontaneously combusted after being touched by
-          a Merlin-class wand, effectively erasing the debt records of three
-          sovereign nations and plunging the central markets into a beautiful,
-          chaotic vacuum of untraceable magical transactions. Simultaneously,
-          news from the frontier reports that Petter Merlin himself was spotted
-          boarding a sub-orbital transport headed for the neutral moon colonies,
-          carrying a briefcase believed to contain the shards of the Dark
-          Crystal required to reboot the world&apos;s mana supply. Under the streets
-          of the capital, urban explorers have uncovered a forgotten library
-          where the books appear to be writing themselves in real-time,
-          chronicling Annantskon&apos;s secret alliance with the shadow-weaving
-          dragons before the events even occur in our physical realm. Tensions
-          rise as the Imperial Guard issues a &quot;Code Red&quot; following the
-          disappearance of the Sun-Crystal from the Apex Spire, an artifact
-          whose magical absence threatens to destabilize the gravity wells of
-          the surrounding districts and leave the city vulnerable to Merlin&apos;s
-          arcane influence. In a startling turn of events, the Shadow Architect
-          has claimed responsibility for the mass encryption of the state&apos;s
-          genetic database, demanding a ransom paid in pure &quot;Essence of the Dark
-          Crystal&quot; rather than any digital currency recognized by the modern
-          banks. Finally, the sky over the Wastelands has turned a permanent
-          shade of crimson as the first of the Great Drakes was sighted circling
-          the ruins, signaling that Petter Merlin&apos;s circle of friends has
-          successfully thinned the veil between the recorded past and the
-          inevitable, magical future.
-        </span>
-      </Marquee>
-    </div>
+    <section
+      aria-label="Breaking news"
+      className="bg-dragon text-white"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+    >
+      <div className="wrap flex h-11 items-center gap-3 text-[0.9375rem]">
+        <strong className="shrink-0">Breaking</strong>
+        <div className="relative h-full min-w-0 flex-1 overflow-hidden">
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.div
+              key={item.slug}
+              initial={reduce ? false : { y: "100%" }}
+              animate={{ y: 0 }}
+              exit={reduce ? { opacity: 0 } : { y: "-100%" }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="flex h-full items-center"
+            >
+              <Link href={`/news/${item.slug}`} prefetch={false} className="truncate underline-offset-4 hover:underline">{item.title}</Link>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <div className="-mr-2 flex shrink-0">
+          <button type="button" aria-label="Previous headline" onClick={() => step(-1)} className="hidden size-11 place-items-center hover:bg-black/20 sm:grid"><LuChevronLeft aria-hidden /></button>
+          <button type="button" aria-label={paused ? "Play headlines" : "Pause headlines"} onClick={() => setPaused(!paused)} className="grid size-11 place-items-center hover:bg-black/20 motion-reduce:hidden">
+            {paused ? <LuPlay aria-hidden /> : <LuPause aria-hidden />}
+          </button>
+          <button type="button" aria-label="Next headline" onClick={() => step(1)} className="grid size-11 place-items-center hover:bg-black/20"><LuChevronRight aria-hidden /></button>
+        </div>
+      </div>
+    </section>
   );
-};
-
-export default BreakingNews;
+}
