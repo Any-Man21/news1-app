@@ -2,9 +2,10 @@
 
 import { useRef } from "react";
 import { motion, useScroll } from "framer-motion";
+import { SITE } from "@/lib/site";
 
 const TIMELINE = [
-  ["1826", "Founded by Alaric Vane", "The Dragon News begins as a weekly ledger of public affairs, built on the idea that every claim should be checked before it is printed."],
+  ["1826", "Founded by Alaric Vane", "The paper begins as a weekly ledger of public affairs, built on the idea that every claim should be checked before it is printed."],
   ["1852", "Obsidian Award for Brave Journalism", "Reporters are recognised for a forty-day investigation that uncovers corruption at City Hall."],
   ["1904", "The archive fire", "Arson destroys part of the building. Staff save most of the files, which are still kept with their scorched edges."],
   ["1988", "Golden Quill", "The paper wins its highest honour for tracing billions in hidden public money."],
@@ -25,7 +26,7 @@ export default function AboutPage() {
     <div className="wrap pt-10 md:pt-16">
       <header className="max-w-4xl">
         <h1 className="headline text-5xl md:text-7xl">We report what we can prove</h1>
-        <p className="mt-6 max-w-2xl font-serif text-xl leading-relaxed text-muted md:text-2xl">The Dragon News has been independent since 1826. Our job is to find out what happened, check it, and tell you plainly.</p>
+        <p className="mt-6 max-w-2xl font-serif text-xl leading-relaxed text-muted md:text-2xl">{SITE.name} has been independent since 1826. Our job is to find out what happened, check it, and tell you plainly.</p>
       </header>
 
       <section className="mt-16 md:mt-24" aria-labelledby="desks">

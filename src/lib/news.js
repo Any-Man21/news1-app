@@ -78,7 +78,7 @@ function fromLegacy(item) {
     dek: "",
     image: item.image_url,
     alt: "",
-    author: item.author?.name || "Dragon News staff",
+    author: item.author?.name || "Staff reporter",
     place: "Archive",
     published,
     ago: published ? timeAgo(published.replace(" ", "T") + "Z") : "",

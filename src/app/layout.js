@@ -1,13 +1,13 @@
-import { Libre_Franklin, Newsreader, UnifrakturMaguntia } from "next/font/google";
+import { Libre_Franklin, Newsreader } from "next/font/google";
 import "./globals.css";
+import { SITE } from "@/lib/site";
 
 const franklin = Libre_Franklin({ variable: "--font-franklin", subsets: ["latin"] });
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], axes: ["opsz"] });
-const blackletter = UnifrakturMaguntia({ variable: "--font-blackletter", subsets: ["latin"], weight: "400" });
 
 export const metadata = {
-  title: { default: "The Dragon News", template: "%s | The Dragon News" },
-  description: "Independent reporting on world affairs, business, technology, climate, sport and culture.",
+  title: { default: SITE.name, template: `%s | ${SITE.name}` },
+  description: SITE.description,
 };
 
 export const viewport = {
@@ -22,7 +22,7 @@ const themeScript = `try{var t=localStorage.getItem("dragon-theme");if(t?t==="da
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${franklin.variable} ${newsreader.variable} ${blackletter.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${franklin.variable} ${newsreader.variable} antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

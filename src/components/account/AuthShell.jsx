@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import ThemeToggle from "@/components/shared/Theme";
 import { getStory } from "@/lib/news";
+import { SITE } from "@/lib/site";
 
 export default function AuthShell({ children }) {
   const story = getStory("london-river-crossings");
@@ -9,7 +10,7 @@ export default function AuthShell({ children }) {
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="flex flex-col px-5 py-5 md:px-12">
         <header className="flex items-center justify-between">
-          <Link href="/" className="font-masthead text-3xl">The Dragon News</Link>
+          <Link href="/" className="font-masthead text-3xl">{SITE.name}</Link>
           <ThemeToggle />
         </header>
         <main className="mx-auto my-auto w-full max-w-md py-10">{children}</main>

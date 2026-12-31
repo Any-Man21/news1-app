@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import ListenButton from "../article/ListenButton";
+import { SITE } from "@/lib/site";
 
 export default function Briefing({ stories }) {
-  const script = `The Dragon News briefing. ${stories.map((s) => `${s.title}. ${s.dek}`).join(" ")}`;
+  const script = `${SITE.name} briefing. ${stories.map((s) => `${s.title}. ${s.dek}`).join(" ")}`;
   return (
     <section aria-labelledby="briefing-title">
       <div className="rule mb-3 h-0.5 bg-ink" />
